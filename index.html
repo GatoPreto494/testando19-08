@@ -1,59 +1,137 @@
 <!DOCTYPE html>
-<div style="overflow:auto;">
-<table id="table">
-<thead>
-<tr>
-<th>Nome</th>
-<th>Email</th>
-<th>Telefone</th>
-<th>Observações</th>
-<th>Ações</th>
-</tr>
-</thead>
-<tbody></tbody>
-</table>
-</div>
-</div>
+<html>
+<head>
+    <title>Gerenciamento de Clientes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .actions {
+            white-space: nowrap;
+        }
+        .actions button {
+            margin-right: 5px;
+        }
+        #client-form {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            margin-bottom: 20px;
+        }
+        #client-form input, #client-form textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px;
+        }
+        #client-form .buttons {
+            grid-column: 1 / -1;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
 
+    <h2>Gerenciamento de Clientes</h2>
 
-<script>
-const API = 'https://script.google.com/macros/s/AKfycbzPKzM_LPtNE0ZVRwxpucxEZdixSuj_M_6sFLAKfn5szpyvNJLPfB6XwT7xT70pmFt7/exec'; // ex.: https://script.google.com/macros/s/AKfy.../exec
+    <div style="overflow:auto;">
+        <table id="table">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Email</th>
+                    <th>Telefone</th>
+                    <th>Observações</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
 
+    <script>
+        const API = 'https://script.google.com/macros/s/AKfycbzPKzM_LPtNE0ZVRwxpucxEZdixSuj_M_6sFLAKfn5szpyvNJLPfB6XwT7xT70pmFt7/exec';
+        const $ = (sel) => document.querySelector(sel);
+        const form = $('#client-form');
+        const tbody = $('#table tbody');
+        const search = $('#search');
+        const idInput = $('#id');
+        const saveBtn = $('#save-btn');
+        const cancelBtn = $('#cancel-btn');
 
-const $ = (sel) => document.querySelector(sel);
-const form = $('#client-form');
-const tbody = $('#table tbody');
-const search = $('#search');
-const idInput = $('#id');
-const saveBtn = $('#save-btn');
-const cancelBtn = $('#cancel-btn');
+        let data = [];
 
+        async function list() {
+            const url = API + '?action=list&_=' + Date.now();
+            const res = await fetch(url);
+            const json = await res.json();
+            data = json.data || [];
+            render();
+        }
 
-let data = [];
+        function render() {
+            const q = (search.value || '').toLowerCase().trim();
+            const rows = data.filter(r => !q ||
+                (r.nome && r.nome.toLowerCase().includes(q)) ||
+                (r.email && r.email.toLowerCase().includes(q)) ||
+                (r.telefone && r.telefone.toLowerCase().includes(q))
+            );
 
+            tbody.innerHTML = rows.map(r => `
+                <tr>
+                    <td>${escapeHtml(r.nome)}</td>
+                    <td>${escapeHtml(r.email)}</td>
+                    <td>${escapeHtml(r.telefone)}</td>
+                    <td>${escapeHtml(r.observacoes)}</td>
+                    <td class="actions">
+                        <button onclick="edit('${r.id}')">Editar</button>
+                        <button onclick="remove('${r.id}')">Remover</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
 
-async function list() {
-const url = API + '?action=list&_=' + Date.now();
-const res = await fetch(url);
-const json = await res.json();
-data = json.data || [];
-render();
-}
+        // Função para escapar caracteres especiais em HTML
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.toString().replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
 
+        // Funções adicionais para editar e remover (comentadas, pois dependem de mais lógica)
+        function edit(id) {
+            console.log('Editar cliente com ID:', id);
+            // Lógica para preencher o formulário com os dados do cliente
+        }
 
-function render() {
-const q = (search.value || '').toLowerCase().trim();
-const rows = data.filter(r =>
-!q ||
-(r.nome && r.nome.toLowerCase().includes(q)) ||
-(r.email && r.email.toLowerCase().includes(q)) ||
-(r.telefone && r.telefone.toLowerCase().includes(q))
-);
+        function remove(id) {
+            if (confirm('Tem certeza que deseja remover este cliente?')) {
+                console.log('Remover cliente com ID:', id);
+                // Lógica para enviar a requisição de remoção para a API
+            }
+        }
 
+        // Chama a função list() quando a página é carregada
+        document.addEventListener('DOMContentLoaded', list);
 
-tbody.innerHTML = rows.map(r => `
-<tr>
-<td>${escapeHtml(r.nome)}</td>
-<td>${escapeHtml(r.email)}</td>
-<td>${escapeHtml(r.telefone)}</td>
-<td>$
+    </script>
+</body>
+</html>
