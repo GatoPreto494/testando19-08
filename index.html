@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<div style="overflow:auto;">
+<table id="table">
+<thead>
+<tr>
+<th>Nome</th>
+<th>Email</th>
+<th>Telefone</th>
+<th>Observações</th>
+<th>Ações</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzPKzM_LPtNE0ZVRwxpucxEZdixSuj_M_6sFLAKfn5szpyvNJLPfB6XwT7xT70pmFt7/exec'; // ex.: https://script.google.com/macros/s/AKfy.../exec
+
+
+const $ = (sel) => document.querySelector(sel);
+const form = $('#client-form');
+const tbody = $('#table tbody');
+const search = $('#search');
+const idInput = $('#id');
+const saveBtn = $('#save-btn');
+const cancelBtn = $('#cancel-btn');
+
+
+let data = [];
+
+
+async function list() {
+const url = API + '?action=list&_=' + Date.now();
+const res = await fetch(url);
+const json = await res.json();
+data = json.data || [];
+render();
+}
+
+
+function render() {
+const q = (search.value || '').toLowerCase().trim();
+const rows = data.filter(r =>
+!q ||
+(r.nome && r.nome.toLowerCase().includes(q)) ||
+(r.email && r.email.toLowerCase().includes(q)) ||
+(r.telefone && r.telefone.toLowerCase().includes(q))
+);
+
+
+tbody.innerHTML = rows.map(r => `
+<tr>
+<td>${escapeHtml(r.nome)}</td>
+<td>${escapeHtml(r.email)}</td>
+<td>${escapeHtml(r.telefone)}</td>
+<td>$
