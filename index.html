@@ -7,6 +7,32 @@
             font-family: Arial, sans-serif;
             margin: 20px;
         }
+        #search-container {
+            margin-bottom: 20px;
+        }
+        #search {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+        #client-form {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        #client-form input, #client-form textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px;
+        }
+        #client-form .buttons {
+            grid-column: 1 / -1;
+            text-align: right;
+        }
         table {
             width: 100%;
             border-collapse: collapse;
@@ -26,26 +52,27 @@
         .actions button {
             margin-right: 5px;
         }
-        #client-form {
-            display: grid;
-            gap: 10px;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            margin-bottom: 20px;
-        }
-        #client-form input, #client-form textarea {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 8px;
-        }
-        #client-form .buttons {
-            grid-column: 1 / -1;
-            text-align: right;
-        }
     </style>
 </head>
 <body>
 
     <h2>Gerenciamento de Clientes</h2>
+
+    <form id="client-form">
+        <input type="hidden" id="id" name="id">
+        <input type="text" id="nome" name="nome" placeholder="Nome" required>
+        <input type="email" id="email" name="email" placeholder="Email" required>
+        <input type="tel" id="telefone" name="telefone" placeholder="Telefone">
+        <textarea id="observacoes" name="observacoes" placeholder="Observações"></textarea>
+        <div class="buttons">
+            <button type="submit" id="save-btn">Salvar</button>
+            <button type="button" id="cancel-btn">Cancelar</button>
+        </div>
+    </form>
+
+    <div id="search-container">
+        <input type="search" id="search" placeholder="Buscar por nome, email ou telefone...">
+    </div>
 
     <div style="overflow:auto;">
         <table id="table">
@@ -71,6 +98,10 @@
         const idInput = $('#id');
         const saveBtn = $('#save-btn');
         const cancelBtn = $('#cancel-btn');
+        const nomeInput = $('#nome');
+        const emailInput = $('#email');
+        const telefoneInput = $('#telefone');
+        const observacoesInput = $('#observacoes');
 
         let data = [];
 
@@ -118,16 +149,54 @@
 
         // Funções adicionais para editar e remover (comentadas, pois dependem de mais lógica)
         function edit(id) {
-            console.log('Editar cliente com ID:', id);
-            // Lógica para preencher o formulário com os dados do cliente
+            const client = data.find(c => c.id === id);
+            if (client) {
+                idInput.value = client.id;
+                nomeInput.value = client.nome;
+                emailInput.value = client.email;
+                telefoneInput.value = client.telefone;
+                observacoesInput.value = client.observacoes;
+                saveBtn.textContent = 'Atualizar';
+            }
         }
 
         function remove(id) {
             if (confirm('Tem certeza que deseja remover este cliente?')) {
-                console.log('Remover cliente com ID:', id);
                 // Lógica para enviar a requisição de remoção para a API
+                console.log('Remover cliente com ID:', id);
             }
         }
+
+        // Lógica para enviar o formulário
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(form);
+            formData.append('action', 'create'); // 'create' ou 'update'
+
+            // Envia os dados para a API
+            const res = await fetch(API, {
+                method: 'POST',
+                body: formData
+            });
+
+            // Recarrega a lista após o sucesso
+            if (res.ok) {
+                form.reset();
+                saveBtn.textContent = 'Salvar';
+                list();
+            } else {
+                alert('Ocorreu um erro ao salvar o cliente.');
+            }
+        });
+
+        // Lógica do botão Cancelar
+        cancelBtn.addEventListener('click', () => {
+            form.reset();
+            saveBtn.textContent = 'Salvar';
+        });
+
+        // Lógica do campo de busca
+        search.addEventListener('input', render);
 
         // Chama a função list() quando a página é carregada
         document.addEventListener('DOMContentLoaded', list);
